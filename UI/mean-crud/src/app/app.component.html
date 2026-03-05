@@ -1,0 +1,146 @@
+<div class="hud-wrapper">
+  <!-- Dynamic Background Grid & Scanline -->
+  <div class="tech-grid"></div>
+  <div class="scanline"></div>
+  <div class="vignette"></div>
+
+  <div class="hud-container">
+
+    <!-- TOP STATUS BAR -->
+    <header class="hud-header">
+      <div class="header-left">
+        <h1 class="glow-text">MULTIVERSE_DB <span class="version">v8.4.2</span></h1>
+      </div>
+      <div class="header-center">
+        <svg width="300" height="20" viewBox="0 0 300 20">
+          <path d="M0,10 L50,10 L60,2 L240,2 L250,10 L300,10" fill="none" stroke="#00e5ff" stroke-width="1.5" opacity="0.5"/>
+          <circle cx="150" cy="2" r="2" fill="#00e5ff" class="pulse-dot"/>
+        </svg>
+      </div>
+      <div class="header-right tech-mono">
+        SYS.STATE: <span class="text-cyan">ONLINE</span> // AUTH: <span class="text-cyan">STARK, T.</span>
+      </div>
+    </header>
+
+    <main class="hud-grid">
+
+      <!-- LEFT PANEL: TERMINAL INPUT -->
+      <section class="stark-panel left-panel">
+        <div class="panel-bracket top-left"></div>
+        <div class="panel-bracket bottom-right"></div>
+
+        <div class="panel-header">
+          <h2>
+            <span class="blinking-cursor"></span>
+            {{ isEditMode ? 'OVERRIDE PROTOCOL ENGAGED' : 'INITIALIZE TARGET DATA' }}
+          </h2>
+        </div>
+
+        <div class="form-container">
+          <div class="input-group">
+            <label class="tech-mono">DESIGNATION <span class="req">*</span></label>
+            <input type="text" [(ngModel)]="variantName" placeholder="Enter Variant Name">
+          </div>
+
+          <div class="input-group">
+            <label class="tech-mono">ORIGIN.UNIVERSE <span class="req">*</span></label>
+            <input type="text" [(ngModel)]="variantUniverse" placeholder="e.g. Earth-199999">
+          </div>
+
+          <div class="input-group full-width">
+            <label class="tech-mono">NEXUS.EVENT.LOG</label>
+            <input type="text" [(ngModel)]="variantNexus" placeholder="Awaiting anomaly description...">
+          </div>
+
+          <div class="input-row">
+            <div class="input-group">
+              <label class="tech-mono">THREAT.LEVEL</label>
+              <select [(ngModel)]="variantThreat" [ngClass]="variantThreat.toLowerCase()">
+                <option value="Low">LOW // SAFE</option>
+                <option value="Medium">MEDIUM // MONITOR</option>
+                <option value="High">HIGH // DANGER</option>
+                <option value="Omega">OMEGA // LETHAL</option>
+              </select>
+            </div>
+
+            <div class="input-group">
+              <label class="tech-mono">STATUS</label>
+              <select [(ngModel)]="variantStatus">
+                <option value="Under Surveillance">SURVEILLANCE</option>
+                <option value="Captured">CONTAINED</option>
+                <option value="Pending Prune">MARKED FOR PRUNE</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="button-matrix">
+          <button class="stark-btn primary" (click)="saveVariant()">
+            <span class="btn-text">{{ isEditMode ? 'EXECUTE OVERRIDE' : 'UPLOAD TO MAINFRAME' }}</span>
+          </button>
+          <button *ngIf="isEditMode" class="stark-btn warning" (click)="resetForm()">
+            <span class="btn-text">ABORT</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- RIGHT PANEL: LIVE FEED -->
+      <section class="stark-panel right-panel">
+        <div class="panel-bracket top-right"></div>
+        <div class="panel-bracket bottom-left"></div>
+
+        <div class="panel-header feed-header">
+          <h2>LIVE TARGET FEED</h2>
+          <div class="record-count tech-mono">RECORDS: {{ variants.length | number:'2.0' }}</div>
+        </div>
+
+        <div class="data-feed">
+          <div *ngIf="variants.length === 0" class="empty-state tech-mono">
+            [ NO TARGETS DETECTED IN LOCAL RADAR ]
+          </div>
+
+          <!-- TARGET CARDS -->
+          <div class="target-card" *ngFor="let variant of variants" [class.pruning]="pruningIds.has(variant._id || variant.id)">
+
+            <!-- Arc Reactor Style Identifier -->
+            <div class="arc-identifier">
+              <div class="ring outer-ring"></div>
+              <div class="ring inner-ring"></div>
+              <div class="core" [ngClass]="variant.threatLevel.toLowerCase() + '-core'"></div>
+            </div>
+
+            <!-- Data Block -->
+            <div class="card-data">
+              <div class="data-header">
+                <h3 class="target-name">{{ variant.name | uppercase }}</h3>
+                <span class="tech-mono target-id">ID: {{ (variant._id || variant.id | slice:-8) }}</span>
+              </div>
+
+              <div class="data-grid tech-mono">
+                <div class="data-item"><span class="label">UNIVERSE:</span> {{ variant.universe }}</div>
+                <div class="data-item">
+                  <span class="label">THREAT:</span>
+                  <span [ngClass]="variant.threatLevel.toLowerCase() + '-text'">[{{ variant.threatLevel | uppercase }}]</span>
+                </div>
+                <div class="data-item"><span class="label">STATUS:</span> {{ variant.status | uppercase }}</div>
+                <div class="data-item full-row"><span class="label">LOG:</span> {{ variant.nexusEvent }}</div>
+              </div>
+            </div>
+
+            <!-- Action Controls -->
+            <div class="card-actions">
+              <button class="action-btn edit" (click)="editVariant(variant)" title="Recalibrate">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><path d="M12 20h9"></path><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path></svg>
+              </button>
+              <button class="action-btn delete" (click)="triggerPrune(variant._id || variant.id)" title="Prune">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"><circle cx="12" cy="12" r="10"></circle><line x1="15" y1="9" x2="9" y2="15"></line><line x1="9" y1="9" x2="15" y2="15"></line></svg>
+              </button>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+    </main>
+  </div>
+</div>

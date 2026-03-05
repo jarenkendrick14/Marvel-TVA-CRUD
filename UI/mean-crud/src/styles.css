@@ -1,0 +1,16 @@
+/* src/styles.css */
+@import url('https://fonts.googleapis.com/css2?family=Rajdhani:wght@400;500;600;700&family=Share+Tech+Mono&display=swap');
+
+html, body {
+  margin: 0;
+  padding: 0;
+  background-color: #02040A; /* Pure Stark Void Black */
+  color: #fff;
+  font-family: 'Rajdhani', sans-serif;
+  height: 100vh;
+  overflow-x: hidden;
+}
+
+* {
+  box-sizing: border-box;
+}
